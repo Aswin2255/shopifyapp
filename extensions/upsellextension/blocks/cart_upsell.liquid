@@ -1,0 +1,55 @@
+<div id="upsell-widget" style="padding: 16px; border-top: 1px solid #e0e0e0;">
+  <h3 style="font-size: 16px; margin-bottom: 12px;">You might also like</h3>
+  <div id="upsell-products">
+    <p>Loading...</p>
+  </div>
+</div>
+<script>
+    (
+        async function() {
+            try{
+                console.log("fetching.......")
+                const cartRes = await fetch('/cart.js')
+const cart = await cartRes.json()
+
+const productsRes = await fetch('/collections/all/products.json?limit=5')
+const productsData = await productsRes.json()
+const response = await fetch('https://abcd-111-92-86-57.ngrok-free.app/api/recommendations', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': 'true'
+  },
+  body: JSON.stringify({ cartproducts: cart.items, allproducts: productsData.products })
+})
+
+const data = await response.json()
+ const html = data.products.map(p => `
+        <div style="min-width:140px; border:1px solid #ddd; border-radius:8px; padding:10px; text-align:center;">
+          <img src="${p.images[0].src}" alt="${p.title}" style="width:100%; height:100px; object-fit:cover; border-radius:4px;" />
+          <p style="font-size:13px; margin:8px 0 4px;">${p.title}</p>
+          <p style="font-size:13px; font-weight:bold; margin-bottom:8px;">$${p.variants[0].price}</p>
+          <button onclick="addToCart(${p.variants[0].variantId})" style="background:#000; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
+            Add to Cart
+          </button>
+        </div>
+      `).join('')
+
+      // STEP 3 - Inject into the div
+      document.getElementById('upsell-products').innerHTML = html
+
+            
+            }
+            catch(error){
+              console.error("Error fetching recommendations:", error);
+            }
+        }
+    )()
+</script>
+{% schema %}
+{
+  "name": "Cart Upsell",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
